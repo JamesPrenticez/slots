@@ -9,7 +9,7 @@ import { Assets } from "pixi.js";
  *   2. the active pack's assets override them (same alias → replaced),
  *   3. `packs/<name>/` is stripped, and the bare file name is added as a shortcut.
  *
- * So code keeps asking for "sym_h1.png" / "FTS_SlimeDrop" / "background", and a pack
+ * So code keeps asking for "sym_h1.png" / "FTS_SlimeDrop" / "bg-normal", and a pack
  * only has to ship the files it changes. The one exception is the sprite atlas
  * (`sprites{tps}`): it is a single sheet, so a pack that ships one replaces it whole.
  */

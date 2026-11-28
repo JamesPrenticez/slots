@@ -432,18 +432,18 @@ const SOUNDS: SoundTheme = {
 };
 
 const BACKGROUNDS: BackgroundsTheme = {
-	main: "background",
-	bonus: "Bg-Bonus",
+	main: "bg-normal",
+	bonus: "bg-bonus",
 	logo: "logo",
 	reel: "reelBg",
 	reelBonus: "reelBg-bonus",
-	bonusIntro: "BonusIntroBG.png",
+	bonusIntro: "bg-intro.png",
 	bonusIntroCharacter: "BonusIntro_Character.png",
 	logoScale: { landscape: 0.55, portrait: 0.55, desktop: 1.0 }
 };
 
 const SPLASH: SplashTheme = {
-	background: "background.png",
+	background: "bg-normal.png",
 	logo: "logo.png",
 	blurStrength: 10,
 	pressText: "PRESS TO CONTINUE",
@@ -523,25 +523,32 @@ const FREE_SPIN_COUNTER: FreeSpinCounterTheme = {
  * Art, audio and spines are not named here: they come from raw-assets/packs/<name>/
  * under the same file names as `default` (see raw-assets/packs/README.md).
  */
+const DEFAULT_THEME: GameTheme = {
+	character: { kind: "sprite", texture: "character" },
+	freeSpinIntro: FREE_SPIN_INTRO,
+	freeSpinOutro: FREE_SPIN_OUTRO,
+	freeSpinRetrigger: FREE_SPIN_RETRIGGER,
+	bigWin: BIG_WIN,
+	symbols: SYMBOLS,
+	sparkles: SPARKLES,
+	sounds: SOUNDS,
+	backgrounds: BACKGROUNDS,
+	splash: SPLASH,
+	multipliers: MULTIPLIERS,
+	freeSpinCounter: FREE_SPIN_COUNTER
+};
+
 export const PACKS = {
-	default: {
-		character: { kind: "sprite", texture: "character" },
-		freeSpinIntro: FREE_SPIN_INTRO,
-		freeSpinOutro: FREE_SPIN_OUTRO,
-		freeSpinRetrigger: FREE_SPIN_RETRIGGER,
-		bigWin: BIG_WIN,
-		symbols: SYMBOLS,
-		sparkles: SPARKLES,
-		sounds: SOUNDS,
-		backgrounds: BACKGROUNDS,
-		splash: SPLASH,
-		multipliers: MULTIPLIERS,
-		freeSpinCounter: FREE_SPIN_COUNTER
-	},
+	default: DEFAULT_THEME,
+
+	// Blink: new backgrounds (raw-assets/packs/blink/backgrounds, same file names as default).
+	// Everything else falls back to default; override a block here as the pack grows.
+	blink: { ...DEFAULT_THEME },
 
 	// Halloween Spine sample. Skeleton exposes: idle, still, attack, hurt, invisible
 	// and skins: pumpkin, frank, witch, skull. Animation names come from manifest.json.
 	halloween: {
+		...DEFAULT_THEME,
 		character: {
 			kind: "spine",
 			skeleton: "spines/halloween/HalloweenCreature.skel",
@@ -557,18 +564,7 @@ export const PACKS = {
 				lose: "hurt",
 				interact: "hurt"
 			}
-		},
-		freeSpinIntro: FREE_SPIN_INTRO,
-		freeSpinOutro: FREE_SPIN_OUTRO,
-		freeSpinRetrigger: FREE_SPIN_RETRIGGER,
-		bigWin: BIG_WIN,
-		symbols: SYMBOLS,
-		sparkles: SPARKLES,
-		sounds: SOUNDS,
-		backgrounds: BACKGROUNDS,
-		splash: SPLASH,
-		multipliers: MULTIPLIERS,
-		freeSpinCounter: FREE_SPIN_COUNTER
+		}
 	}
 } satisfies Record<string, GameTheme>;
 
