@@ -22,7 +22,7 @@ export default defineConfig({
 	// Outcomes come from MockRGS in dev, so the Vite server is all e2e needs.
 	// dev:with-assets runs AssetPack first, so a fresh checkout has public/assets.
 	webServer: {
-		command: "pnpm dev:with-assets",
+		command: "pnpm dev",
 		port: 3000,
 		reuseExistingServer: !process.env.CI,
 		timeout: 180_000

@@ -5,8 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```bash
-pnpm dev                 # vite dev server (no asset build)
-pnpm dev:with-assets     # assets:build then vite dev server
+pnpm dev                 # vite dev server (runs assetpack once on start)
 pnpm build               # assets:build + tsc + vite build (production)
 pnpm assets:build        # run assetpack once (raw-assets → public/assets)
 pnpm assets:watch        # assetpack in watch mode

@@ -1,10 +1,21 @@
+import { AssetPack } from "@assetpack/core";
 import react from "@vitejs/plugin-react";
 import { resolve } from "path";
 import { defineConfig } from "vite";
 import svgr from "vite-plugin-svgr";
 
+// Runs AssetPack once when the dev server starts (replaces `assets:build && vite`).
+const assetpack = {
+	name: "assetpack-on-serve",
+	apply: "serve" as const,
+	async buildStart() {
+		const config = (await import("./.assetpack.js")).default;
+		await new AssetPack(config).run();
+	}
+};
+
 export default defineConfig({
-	plugins: [react(), svgr()],
+	plugins: [assetpack, react(), svgr()],
 	base: "./",
 	resolve: {
 		alias: {
