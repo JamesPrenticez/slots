@@ -48,6 +48,9 @@ import { SlotMachineController } from "./SlotMachineController.js";
  *      Makes all scene objects visible and fades out the loading screen.
  *      The player sees the game for the first time here.
  */
+/** Loading-bar checkpoints (0..1) across the whole boot, so it never sits at 100% while work remains. */
+const BOOT_PROGRESS = { assets: 0.7, scene: 0.85 } as const;
+
 export abstract class CoreController extends SlotMachineController {
 	private static instance?: CoreController;
 
@@ -122,6 +125,7 @@ export abstract class CoreController extends SlotMachineController {
 
 		// load game layers
 		await this.createGameScene();
+		this.setProgress(BOOT_PROGRESS.scene);
 
 		await nextFrameIfExceedFrameTime();
 
@@ -131,6 +135,7 @@ export abstract class CoreController extends SlotMachineController {
 
 		// 6. Game-specific post-scene setup
 		await this.onGameReady();
+		this.setProgress(1);
 		await nextFrameIfExceedFrameTime();
 
 		// 7. Reveal game, dismiss loader
@@ -146,8 +151,8 @@ export abstract class CoreController extends SlotMachineController {
 
 		await Promise.all([
 			Assets.loadBundle("default", (progress: number) => {
-				this.setProgress(progress);
-			}).then(() => this.setProgress(1)),
+				this.setProgress(progress * BOOT_PROGRESS.assets);
+			}).then(() => this.setProgress(BOOT_PROGRESS.assets)),
 			minLoaderTime
 		]);
 	}

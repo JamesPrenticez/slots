@@ -151,12 +151,25 @@ export class FanfareBaseSlotController extends CoreController {
 		return { token, meta };
 	}
 
-	protected override async onGameReady(): Promise<void> {
-		// ── Choose RGS provider ──────────────────────────────────────────────────
-		const rgsUrl = import.meta.env.VITE_RGS_URL as string;
+	/** Network boot (session token → client → resume check). Needs no assets, so it starts in parallel with the asset load. */
+	private connecting?: ReturnType<FanfareBaseSlotController["connect"]>;
 
+	public override onRootCreated(): void {
+		this.connecting = this.connect();
+		this.connecting.catch(() => {}); // avoid an unhandled-rejection warning; the real error surfaces when onGameReady awaits it
+		super.onRootCreated();
+	}
+
+	private async connect() {
+		const rgsUrl = import.meta.env.VITE_RGS_URL as string;
 		const { token, meta } = await this.getOrCreateSessionToken();
-		const client = new JPSClient(rgsUrl, token);
+		const adapter = new JPSRGSAdapter(new JPSClient(rgsUrl, token));
+		const resume = await adapter.checkResume();
+		return { meta, adapter, resume };
+	}
+
+	protected override async onGameReady(): Promise<void> {
+		const { meta, adapter, resume } = await this.connecting!;
 
 		//TODO Might need to remove as we are not sure whether the bet limits in production comes from operator or hardcoded by us
 		const MAX_WIN_MULTIPLIER = 25000;
@@ -168,8 +181,6 @@ export class FanfareBaseSlotController extends CoreController {
 
 		BetData.getInstance().init(100, allowedBets);
 
-		//const client = new JPSClient(rgsUrl, getSessionToken());
-		const adapter = new JPSRGSAdapter(client);
 		setOutcomeProvider(adapter);
 
 		// ── Sound: init + Tier 1 preload (blocking, before the game shows)
@@ -180,7 +191,6 @@ export class FanfareBaseSlotController extends CoreController {
 		await sound.preloadSFX();
 
 		// ── RGS: check for unfinished round ──────────────────────────────────────
-		const resume = await adapter.checkResume();
 		BalanceData.getInstance().currentBalance = resume.balance;
 		BalanceData.getInstance().updateViewBalance(resume.balance);
 
