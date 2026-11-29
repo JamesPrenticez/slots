@@ -14,6 +14,7 @@ import { BetData } from "../../common/models/data/BetData.js";
 import { WinData } from "../../common/models/data/WinData.js";
 import { CompleteGameRoundCommand } from "../../demoslot/commands/CompleteGameRoundCommand.js";
 import { GameBridge } from "../../engine/GameBridge.js";
+import { characterEvent } from "../../fanfarebaseslot/CharacterAnimation.js";
 import { type Command, type OnCompleteArgument } from "../../fanfarebaseslot/Command.js";
 import { Controller } from "../../fanfarebaseslot/Controller.js";
 import { ViewStore } from "../../fanfarebaseslot/ViewStore.js";
@@ -184,6 +185,8 @@ export abstract class SlotMachineController extends Controller {
 
 	protected onSpinEnd(): void {
 		if (!this.winAnimationComplete) return;
+
+		if (!WinData.getInstance().currentTotalWin) characterEvent("lose");
 
 		if (CoreState.isBehaviourState("FREE_SPINS")) {
 			CoreState.restorePreviousBehaviourState();

@@ -3,10 +3,11 @@
  *
  * This is the template hook: a new title copies demoslot and only edits the
  * values here to point at its own art. Right now it drives the CharacterArea
- * overlay, which can be rendered two ways:
+ * overlay, which can be rendered three ways:
  *
- *   - `sprite` — a single still PNG (fast, no tooling needed)
- *   - `spine`  — a Spine 4.2 skeletal animation (see raw-assets/spines/README.md)
+ *   - `sprite`      — a single still PNG (fast, no tooling needed)
+ *   - `spine`       — a Spine 4.2 skeletal animation (see raw-assets/spines/README.md)
+ *   - `spritesheet` — frame-by-frame grid sheets + a clip manifest (see SpriteSheetPlayer)
  *
  * GameCharacter reads `THEME.character` and builds whichever the config names,
  * so switching art never touches component or command code.
@@ -43,7 +44,44 @@ export type SpineCharacterTheme = {
 	animations?: Partial<Record<CharacterAnimation, string>>;
 };
 
-export type CharacterTheme = SpriteCharacterTheme | SpineCharacterTheme;
+export type SpriteSheetCharacterTheme = {
+	kind: "spritesheet";
+	/** Alias of the exported clip list (a JSON array of SpriteClip), e.g. "sprites/manifest.json". */
+	clips: string;
+	/** Alias prefix of the sheet PNGs, e.g. "sprites/" → "sprites/idle.png". */
+	dir: string;
+	/**
+	 * Game event → clip id, or several ids (one picked at random each time).
+	 * "idle" is the resting clip. Events left out do nothing.
+	 */
+	animations: Partial<Record<CharacterAnimation, string | string[]>>;
+};
+
+/** How big he may get and how far off the floor he stands, for one layout. */
+export type CharacterPlacementBox = {
+	/** Max character height as a fraction of screen height. */
+	height: number;
+	/** Max character width as a fraction of screen width — keep it below the free column beside the reels. */
+	width: number;
+	/** px from the bottom edge to his feet — clears the DOM HUD, which is fixed-px. */
+	bottom: number;
+};
+
+/**
+ * Optional: stand the character fully on screen against one side edge, instead of the default
+ * half-cropped dock on the right. He is always kept below the logo badge and above `bottom`.
+ * Layout keys follow Resizable: `desktop` (mouse), `landscape` / `portrait` (touch).
+ */
+export type CharacterPlacement = {
+	side: "left" | "right";
+	desktop: CharacterPlacementBox;
+	landscape: CharacterPlacementBox;
+	portrait: CharacterPlacementBox;
+};
+
+export type CharacterTheme = (SpriteCharacterTheme | SpineCharacterTheme | SpriteSheetCharacterTheme) & {
+	placement?: CharacterPlacement;
+};
 
 export type FreeSpinIntroTheme = {
 	/** Choreography preset name, see FREE_SPIN_INTRO_ANIMS in FreeSpinIntroAnim.ts. */
@@ -541,9 +579,33 @@ const DEFAULT_THEME: GameTheme = {
 export const PACKS = {
 	default: DEFAULT_THEME,
 
-	// Blink: new backgrounds (raw-assets/packs/blink/backgrounds, same file names as default).
-	// Everything else falls back to default; override a block here as the pack grows.
-	blink: { ...DEFAULT_THEME },
+	// Blink: new backgrounds (raw-assets/packs/blink/backgrounds, same file names as default)
+	// and a sprite-sheet character. Everything else falls back to default.
+	// Clip ids come from raw-assets/packs/blink/sprites/manifest.json.
+	blink: {
+		...DEFAULT_THEME,
+		character: {
+			kind: "spritesheet",
+			clips: "sprites/manifest.json",
+			dir: "sprites/",
+			// Left of the reels, facing them. Tune against the free column beside the reels (~25% of width).
+			placement: {
+				side: "left",
+				desktop: { height: 0.7, width: 0.24, bottom: 175 },
+				landscape: { height: 0.6, width: 0.24, bottom: 65 },
+				portrait: { height: 0.4, width: 0.5, bottom: 60 }
+			},
+			animations: {
+				idle: "idle",
+				spin: "stare",
+				win: ["laugh", "excited"],
+				"big-win": ["bicep-flex", "slam"],
+				"max-win": "back-flex",
+				lose: "sad",
+				interact: ["angry", "fury"]
+			}
+		}
+	},
 
 	// Halloween Spine sample. Skeleton exposes: idle, still, attack, hurt, invisible
 	// and skins: pumpkin, frank, witch, skull. Animation names come from manifest.json.

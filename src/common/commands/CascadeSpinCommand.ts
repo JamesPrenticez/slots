@@ -2,6 +2,7 @@ import { createAbortableDelay } from "@fanfare/util";
 
 import { SLOT_CONFIG } from "../../demoslot/config/GameConfig.js";
 import { RGSNetworkError } from "../../demoslot/net/JPSRGSAdapter.js";
+import { characterEvent } from "../../fanfarebaseslot/CharacterAnimation.js";
 import { Command } from "../../fanfarebaseslot/Command.js";
 import { ViewStore } from "../../fanfarebaseslot/ViewStore.js";
 import { CoreState } from "../CoreState.js";
@@ -52,6 +53,7 @@ export class CascadeSpinCommand extends Command {
 		if (!CoreState.isState("IDLE")) return;
 
 		CoreState.setState("START_SPIN");
+		characterEvent("spin");
 		const isResume = IsResumeRound();
 
 		const isFreeSpins = CoreState.isBehaviourState("FREE_SPINS");

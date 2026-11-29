@@ -12,6 +12,8 @@ packs/
     spines/          Spine skeletons
   halloween/
     spines/halloween/…   (only what it overrides)
+  blink/
+    sprites/         sprite-sheet character: <clip>.png grids + manifest.json (SpriteSheetPlayer)
 ```
 
 ## Rules

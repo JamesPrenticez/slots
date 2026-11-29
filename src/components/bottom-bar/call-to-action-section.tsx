@@ -6,7 +6,6 @@ import { GameSoundManager } from "@sound-manager";
 import { useGameStore } from "@stores";
 
 import { GameBridge } from "../../engine/GameBridge";
-import { ViewStore } from "../../fanfarebaseslot/ViewStore";
 
 const spin360 = keyframes`
   from { transform: rotate(0deg); }
@@ -109,9 +108,6 @@ const CallToActionSection = () => {
 		if (spinning || isGameSpinning) return;
 		sound.cue("spinClick");
 		setSpinning(true);
-		const spine = ViewStore.getInstance().get("GameCharacter").getSpine();
-		spine?.play("spin", false); // one-shot on track 0
-		spine?.queue("idle", true);
 		GameBridge.getInstance().requestSpin();
 	}
 

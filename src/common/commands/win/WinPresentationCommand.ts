@@ -1,5 +1,6 @@
 import { createAbortableDelay } from "@fanfare/util";
 
+import { characterEvent } from "../../../fanfarebaseslot/CharacterAnimation.js";
 import { Command, type OnCompleteArgument } from "../../../fanfarebaseslot/Command.js";
 import { ViewStore } from "../../../fanfarebaseslot/ViewStore.js";
 import { CoreState } from "../../CoreState.js";
@@ -46,6 +47,7 @@ export class WinPresentationCommand extends Command {
 		await createAbortableDelay(400).promise;
 		sm.dimNonWinning((round?.winPositions ?? []).map(p => ({ col: p.reel, row: p.row })));
 		CoreState.setState("WINPRESENTATION");
+		characterEvent(this.isBigWin ? "big-win" : "win");
 		if (this.isBigWin) {
 			this.executeCommandWithoutTrace(this.createShowBigWinCommand(this.scenario));
 		} else {

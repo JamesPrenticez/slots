@@ -1,7 +1,7 @@
 import { BIG_WIN_TIERS } from "../../common/components/results/BigWinsEffect.js";
 import { CoreState } from "../../common/CoreState.js";
 import { GameBridge } from "../../engine/GameBridge.js";
-import { CharacterAnimation } from "../../fanfarebaseslot/CharacterAnimation.js";
+import { type CharacterAnimation, characterEvent } from "../../fanfarebaseslot/CharacterAnimation.js";
 import { ViewStore } from "../../fanfarebaseslot/ViewStore.js";
 
 const views = () => ViewStore.getInstance();
@@ -36,9 +36,9 @@ export function registerDebugActions(): void {
 		{ label: "free spins: outro", run: () => fs().showOutro(12345, 10) }
 	);
 
-	if (views().has("SpineCharacter")) {
+	if (views().has("GameCharacter")) {
 		for (const anim of CHARACTER_ANIMS) {
-			actions.push({ label: `character: ${anim}`, run: () => views().get("SpineCharacter").play(anim) });
+			actions.push({ label: `character: ${anim}`, run: () => characterEvent(anim) });
 		}
 	}
 

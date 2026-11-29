@@ -59,6 +59,9 @@ export class GameBigWinsEffect extends BigWinsEffect {
 
 		this.addChild(this.overlay, this.glow, this.plate, this.winText, this.title);
 		for (const el of [this.overlay, this.glow, this.plate, this.title, this.winText]) el.alpha = 0;
+		// Hidden = alpha 0 but still "visible", so its full-screen overlay would swallow clicks meant
+		// for everything beneath it (e.g. the character). "none" makes Pixi skip it until it shows.
+		this.eventMode = "none";
 	}
 
 	// ── Resize — single uniform scale ────────────────────────────────────────
@@ -151,6 +154,7 @@ export class GameBigWinsEffect extends BigWinsEffect {
 			GameBridge.getInstance().setHudVisible(false);
 
 			for (const el of [this.overlay, this.glow, this.plate, this.winText]) el.alpha = 1;
+			this.eventMode = "passive"; // showing: block clicks to what's underneath again
 			this.applyTierArt(tier);
 			this.anim.enter(this.parts);
 		} else {
@@ -195,6 +199,7 @@ export class GameBigWinsEffect extends BigWinsEffect {
 	private resetVisuals(): void {
 		this.winText.text = "";
 		for (const el of [this.overlay, this.glow, this.plate, this.title, this.winText]) el.alpha = 0;
+		this.eventMode = "none";
 		this.glow.rotation = 0;
 		this.glowBaseRotation = 0;
 

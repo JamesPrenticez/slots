@@ -14,7 +14,8 @@ import { pixiPipes } from "@assetpack/core/pixi";
 export default {
 	entry: "./raw-assets",
 	output: "./public/assets",
-	ignore: ["**/*.md", "**/*.txt", "**/.DS_Store"],
+	// manifest.js = the animation tool's browser-preview copy of sprites/manifest.json; Pixi can't load it.
+	ignore: ["**/*.md", "**/*.txt", "**/.DS_Store", "**/manifest.js"],
 	pipes: [
 		...pixiPipes({
 			cacheBust: true,

@@ -1,6 +1,5 @@
 import type { Rectangle } from "pixi.js";
 
-import { ViewStore } from "../../../fanfarebaseslot/ViewStore.js";
 import type { CascadeWinPosition } from "../../../slot/components/slotmachine/CascadeSlotMachine.js";
 import { CascadeSlotMachine } from "../../../slot/components/slotmachine/CascadeSlotMachine.js";
 import type { SymbolWithId } from "../../../slot/renderer/Reel.js";
@@ -49,12 +48,6 @@ export class GameSlotMachine extends CascadeSlotMachine {
 
 	/** Play a random reel-stop SFX as each column lands during the drop-in. */
 	protected override onColumnLanded(_col: number): void {
-		if (_col === 4) {
-			// getSpine() is undefined for a PNG character — the calls no-op via ?.
-			const spine = ViewStore.getInstance().get("GameCharacter").getSpine();
-			spine?.play("win", false);
-			spine?.queue("idle", true);
-		}
 		// GameSoundManager.getInstance().playSfx(`temp_reel_stop_${_col % 5}`);
 	}
 
